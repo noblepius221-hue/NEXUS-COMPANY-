@@ -1,0 +1,205 @@
+    </style>
+</head>
+<body>
+
+    <!-- GALAXY INTRO OVERLAY -->
+    <div id="intro-overlay">
+        <div class="intro-logo-box">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M2 12h20"></path>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <h1>NEXUS MARKET</h1>
+        </div>
+    </div>
+
+    <div class="dashboard-bg night-sky" id="sky-bg"></div>
+
+    <div class="app-container" id="app-main">
+        <header class="nav-header">
+            <div class="brand-area">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/></svg>
+                <span class="brand-title">Nexus Market</span>
+            </div>
+            <div class="nav-links">
+                <button class="tab-btn active" onclick="switchTab('market', this)">Market Feed</button>
+                <button class="tab-btn" onclick="switchTab('vendor', this)">Distributor Portal</button>
+                <button class="tab-btn" onclick="switchTab('waybill', this)">Waybill Chat</button>
+                <button class="time-toggle" onclick="toggleTheme()">☀️ / 🌙 Mode</button>
+            </div>
+        </header>
+
+        <!-- MARKET FEED SECTION -->
+        <main id="market-section" class="section active">
+            <h2>Live Distributor Feed</h2>
+            <div class="market-grid" id="product-feed-grid">
+                <!-- Dynamic products appear here -->
+            </div>
+        </main>
+
+        <!-- VENDOR PORTAL SECTION -->
+        <main id="vendor-section" class="section">
+            <div class="card">
+                <h2>Distributor Registration &amp; Subaccount</h2>
+                <form id="vendor-form" onsubmit="registerVendor(event)">
+                    <label>Store / Distributor Name</label>
+                    <input type="text" id="v-name" placeholder="e.g. Apex Global Hub" required>
+                    <label>Paystack Subaccount Code (For 96% Instant Payout)</label>
+                    <input type="text" id="v-subaccount" placeholder="ACCT_xxxxxx" required>
+                    <label>WhatsApp / Phone Number</label>
+                    <input type="text" id="v-phone" placeholder="+234..." required>
+                    <button type="submit" class="primary-btn">Register as King Distributor</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Post New Product / Video</h2>
+                <form id="product-form" onsubmit="postProduct(event)">
+                    <label>Select Distributor</label>
+                    <select id="p-vendor" required></select>
+                    <label>Product Title</label>
+                    <input type="text" id="p-title" placeholder="e.g. Premium Smart Watch" required>
+                    <label>Price (₦)</label>
+                    <input type="number" id="p-price" placeholder="15000" required>
+                    <label>Video Showcase URL (MP4)</label>
+                    <input type="url" id="p-video" placeholder="https://...video.mp4" required>
+                    <button type="submit" class="primary-btn">Publish to Nexus Feed</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- WAYBILL CHAT SECTION -->
+        <main id="waybill-section" class="section">
+            <div class="card">
+                <h2>Secure Waybill &amp; Delivery Chat</h2>
+                <div class="chat-box" id="chat-messages">
+                    <div class="chat-message vendor">Nexus Dispatch: Welcome! Confirm your delivery address here once payment is verified.</div>
+                </div>
+                <input type="text" id="chat-input" placeholder="Type your delivery address or instructions...">
+                <button class="primary-btn" onclick="sendMessage()">Send Message</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Intro animation timer
+        setTimeout(() => {
+            const overlay = document.getElementById('intro-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                document.getElementById('app-main').style.display = 'block';
+            }, 1200);
+        }, 3500);
+
+        // Star generator
+        const overlay = document.getElementById('intro-overlay');
+        for (let i = 0; i < 40; i++) {
+            const star = document.createElement('div');
+            star.className = 'galaxy-star';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDelay = (Math.random() * 1.5) + 's';
+            overlay.appendChild(star);
+        }
+
+        // App state
+        let vendors = JSON.parse(localStorage.getItem('nexus_vendors')) || [
+            { name: "Apex Global Hub", subaccount: "ACCT_default", phone: "+2348000000000" }
+        ];
+        let products = JSON.parse(localStorage.getItem('nexus_products')) || [
+            { title: "Smart GPS Fitness Band", vendor: "Apex Global Hub", price: 12500, video: "https://www.w3schools.com/html/mov_bbb.mp4" }
+        ];
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId + '-section').classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function toggleTheme() {
+            const bg = document.getElementById('sky-bg');
+            bg.classList.toggle('night-sky');
+            bg.classList.toggle('day-sky');
+        }
+
+        function renderApp() {
+            // Render vendors in select
+            const select = document.getElementById('p-vendor');
+            select.innerHTML = '';
+            vendors.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = v.name;
+                select.appendChild(opt);
+            });
+
+            // Render market feed
+            const grid = document.getElementById('product-feed-grid');
+            grid.innerHTML = '';
+            products.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <video class="product-video" src="${p.video}" autoplay loop muted playsinline></video>
+                        <div class="product-info">
+                            <div class="product-title">${p.title}</div>
+                            <div class="product-vendor">Distributor: ${p.vendor}</div>
+                            <div class="product-price">₦${Number(p.price).toLocaleString()}</div>
+                            <button class="primary-btn" style="width:100%; padding:8px;" onclick="payVendor('${p.vendor}', ${p.price})">Buy &amp; Split Payment</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function registerVendor(e) {
+            e.preventDefault();
+            const name = document.getElementById('v-name').value;
+            const subaccount = document.getElementById('v-subaccount').value;
+            const phone = document.getElementById('v-phone').value;
+            vendors.push({ name, subaccount, phone });
+            localStorage.setItem('nexus_vendors', JSON.stringify(vendors));
+            alert('Distributor registered successfully as King!');
+            document.getElementById('vendor-form').reset();
+            renderApp();
+        }
+
+        function postProduct(e) {
+            e.preventDefault();
+            const vendor = document.getElementById('p-vendor').value;
+            const title = document.getElementById('p-title').value;
+            const price = document.getElementById('p-price').value;
+            const video = document.getElementById('p-video').value;
+            products.push({ vendor, title, price, video });
+            localStorage.setItem('nexus_products', JSON.stringify(products));
+            alert('Product published to Nexus Feed!');
+            document.getElementById('product-form').reset();
+            switchTab('market', document.querySelector('.tab-btn'));
+            renderApp();
+        }
+
+        function payVendor(vendorName, amount) {
+            const vendor = vendors.find(v => v.name === vendorName);
+            alert(`Paystack Split Payment initiated!\n\nTotal: ₦${amount}\n- 96% goes directly to Distributor (${vendor ? vendor.name : vendorName})\n- 4% platform commission retained.\n\nOpening Waybill chat...`);
+            switchTab('waybill', document.querySelectorAll('.tab-btn')[2]);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            if (!input.value.trim()) return;
+            const chat = document.getElementById('chat-messages');
+            chat.innerHTML += `<div class="chat-message user">${input.value}</div>`;
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+            setTimeout(() => {
+                chat.innerHTML += `<div class="chat-message vendor">Nexus Dispatch: Address received! Packaging your order now.</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }, 1000);
+        }
+
+        renderApp();
+    </script>
+</body>
+</html>
